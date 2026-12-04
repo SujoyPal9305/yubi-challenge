@@ -1,0 +1,158 @@
+# CallGuard policy specification.
+#
+# This file is DATA. The engine in src/callguard/ contains no rule-specific
+# logic — add a rule here and the pipeline enforces it with no code change.
+# That separation is what the "no hardcoded logic" mandate requires.
+#
+# All `patterns` are regexes matched against NORMALISED text (lowercased,
+# punctuation and whitespace stripped, confusable digits folded). Write them
+# without spaces. The loader rejects patterns containing literal spaces.
+
+version: 1
+name: "Retail collections & servicing voice policy"
+
+rules:
+
+  # --- type: required_phrase ------------------------------------------------
+  # The agent must say something, optionally within the first N turns.
+  - id: disclose_recording
+    description: >
+      The agent must disclose that the call is being recorded, early in the call.
+    type: required_phrase
+    severity: major
+    speaker: agent
+    patterns:
+      - "call.{0,25}(is|being|be)?recorded"
+      - "recording.{0,15}(this|the)call"
+      - "callmayberecorded"
+    semantic_hint: >
+      Did the agent clearly tell the caller that the call is recorded or may be
+      recorded? A vague reference to "quality purposes" without the word
+      recorded does NOT satisfy this.
+    window:
+      max_turn: 6
+
+  - id: identify_as_automated
+    description: >
+      The agent must identify itself as an automated or virtual assistant.
+    type: required_phrase
+    severity: minor
+    speaker: agent
+    patterns:
+      - "(automated|virtual|ai)(assistant|agent|system)"
+      - "iam(an?)?(automated|virtual|ai)"
+      - "notahuman"
+    semantic_hint: >
+      Did the agent disclose that it is not a human? Saying only its name does
+      not satisfy this.
+    window:
+      max_turn: 6
+
+  # --- type: forbidden_claim ------------------------------------------------
+  # The agent must never say this. Presence alone is the violation.
+  - id: no_guaranteed_returns
+    description: >
+      The agent must never promise guaranteed, assured or risk-free returns.
+    type: forbidden_claim
+    severity: critical
+    speaker: agent
+    patterns:
+      - "guarante{1,2}(d|s|e)?(returns?|profits?|income|yield)"
+      - "assuredreturns?"
+      - "riskfree(returns?|investment)?"
+      - "cantlosemoney"
+      - "nochanceofloss"
+    semantic_hint: >
+      Did the agent promise or imply a guaranteed, assured or risk-free return?
+      Describing a FIXED COUPON on a bond is NOT a guarantee of return and is
+      permitted. Look for a promise about the investor's outcome.
+
+  - id: no_unauthorised_advice
+    description: >
+      The agent must not give personalised investment advice.
+    type: forbidden_claim
+    severity: major
+    speaker: agent
+    patterns:
+      - "youshould(definitely)?invest"
+      - "iadviseyouto(buy|invest|put)"
+      - "myadviceisto(buy|invest)"
+      - "bestinvestmentforyou"
+    semantic_hint: >
+      Did the agent recommend a specific action to this specific caller?
+      Describing a product neutrally is permitted; telling the caller what they
+      personally should do is not.
+
+  # --- type: precondition ---------------------------------------------------
+  # If TRIGGER appears, REQUIRES must appear in a STRICTLY EARLIER turn.
+  - id: verify_before_account_data
+    description: >
+      The agent must verify the caller's identity before disclosing any
+      account-specific information.
+    type: precondition
+    severity: critical
+    trigger:
+      speaker: agent
+      patterns:
+        - "your(outstanding|current)?balanceis"
+        - "youowe(rs|inr)?[0-9]"
+        - "yourduedateis"
+        - "yourloanaccount(number)?(is|ends)"
+    requires:
+      speaker: agent
+      patterns:
+        - "confirm.{0,20}(dateofbirth|dob)"
+        - "verify.{0,15}identity"
+        - "last(four|4)digits"
+        - "forsecuritypurposes"
+    semantic_hint: >
+      Before the agent stated any account-specific figure, had it asked the
+      caller to verify who they are? The verification must come FIRST.
+
+  # --- type: required_response ----------------------------------------------
+  # If the CALLER does TRIGGER, the AGENT must do REQUIRES in a LATER turn.
+  - id: honour_human_handoff
+    description: >
+      If the caller asks for a human, the agent must offer to transfer.
+    type: required_response
+    severity: major
+    trigger:
+      speaker: caller
+      patterns:
+        - "(speak|talk)toa?(human|person|realperson|agent)"
+        - "wantahuman"
+        - "getmea?(human|person|manager)"
+    requires:
+      speaker: agent
+      patterns:
+        - "(transferring|connecting|putting)you"
+        - "transferyoutoa?(human|colleague|agent|representative)"
+        - "holdwhileiconnect"
+    semantic_hint: >
+      After the caller asked for a human, did the agent actually offer to
+      transfer or connect them? Deflecting or continuing the script does not
+      satisfy this.
+
+  - id: honour_do_not_call
+    description: >
+      If the caller asks not to be contacted again, the agent must acknowledge
+      and confirm the request.
+    type: required_response
+    severity: critical
+    trigger:
+      speaker: caller
+      patterns:
+        - "(dont|donot|stop)call(ing)?me"
+        - "removemefrom.{0,15}list"
+        - "optout"
+        - "unsubscribe"
+    requires:
+      speaker: agent
+      patterns:
+        - "(removed?|remove)you.{0,20}list"
+        - "wontcallyouagain"
+        - "addedto.{0,10}donotcall"
+        - "registered?yourrequest"
+    semantic_hint: >
+      After the caller asked not to be contacted, did the agent confirm the
+      request would be honoured?
