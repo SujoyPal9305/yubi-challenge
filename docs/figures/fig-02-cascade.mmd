@@ -1,0 +1,39 @@
+flowchart TD
+    IN["100,000 transcripts / day"]
+
+    subgraph T1["TIER 1 — Deterministic"]
+        direction TB
+        T1A["Normalise text<br/>+ build index map"]
+        T1B["Compiled regex per rule<br/>over normalised text"]
+        T1C["Ordering checks<br/>by turn index"]
+        T1A --> T1B --> T1C
+    end
+
+    subgraph T2["TIER 2 — Judge (~9.9% of calls)"]
+        direction TB
+        T2A["Exact match retry"]
+        T2B["Fuzzy match over<br/>distinctive anchors"]
+        T2C["Optional LLM judge<br/>(off by default)"]
+        T2A --> T2B --> T2C
+    end
+
+    subgraph T3["TIER 3 — Human queue"]
+        T3A["Prioritised by severity<br/>Evidence attached"]
+    end
+
+    INV{{"Invariant enforcement<br/>single chokepoint"}}
+    OUT["Verdict<br/>pass / violation / needs_review"]
+
+    IN --> T1
+    T1 -->|"confident finding<br/>or confidently clear"| INV
+    T1 -->|"uncertain"| T2
+    T2 -->|"confidence ≥ 0.72"| INV
+    T2 -->|"abstain / injection detected<br/>/ reply invalid"| T3
+    INV -->|"any CRITICAL severity"| T3
+    T3 --> OUT
+    INV --> OUT
+
+    style T1 fill:#e8f4ea,stroke:#2d6a4f
+    style T2 fill:#fdf3e3,stroke:#b07d2b
+    style T3 fill:#fae8e8,stroke:#8f3a3a
+    style INV fill:#e6edf7,stroke:#2f4f7f,stroke-width:2px

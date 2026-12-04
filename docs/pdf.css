@@ -1,0 +1,340 @@
+/* CallGuard — Architecture Description Document
+   Print stylesheet. A4, serif body for sustained reading, sans headings.
+   Paired with build_pdf.py. */
+
+@page {
+  size: A4;
+  margin: 16mm 15mm 17mm;
+}
+
+:root {
+  --ink:        #1a1a1a;
+  --ink-soft:   #4a4a4a;
+  --ink-faint:  #6e6e6e;
+  --accent:     #2d6a4f;
+  --accent-bg:  #eff9f3;
+  --rule:       #d4ddd7;
+  --rule-soft:  #e6ebe8;
+  --code-bg:    #f6f7f6;
+}
+
+* { box-sizing: border-box; }
+
+html { font-size: 10.3pt; }
+
+body {
+  margin: 0;
+  font-family: "Bitstream Charter", Charter, "Charis SIL", Georgia, serif;
+  font-size: 10.3pt;
+  line-height: 1.52;
+  color: var(--ink);
+  text-rendering: optimizeLegibility;
+  -webkit-font-feature-settings: "kern" 1, "liga" 1, "onum" 1;
+}
+
+/* ---------- cover ---------- */
+
+.cover {
+  height: 252mm;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  break-after: page;
+}
+
+.cover-top { padding-top: 26mm; }
+
+.cover-eyebrow {
+  font-family: Carlito, Calibri, sans-serif;
+  font-size: 9.2pt;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--accent);
+  font-weight: 700;
+  margin: 0 0 7mm;
+}
+
+.cover h1 {
+  font-family: Carlito, Calibri, sans-serif;
+  font-size: 34pt;
+  line-height: 1.06;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  margin: 0 0 3mm;
+  color: var(--ink);
+  border: 0;
+  padding: 0;
+}
+
+.cover .cover-sub {
+  font-family: Carlito, Calibri, sans-serif;
+  font-size: 15.5pt;
+  font-weight: 400;
+  color: var(--ink-soft);
+  margin: 0 0 10mm;
+}
+
+.cover .cover-problem {
+  font-size: 11.4pt;
+  font-style: italic;
+  color: var(--ink);
+  border-left: 2.5pt solid var(--accent);
+  padding: 1mm 0 1mm 5mm;
+  margin: 0;
+  max-width: 132mm;
+}
+
+.cover-meta {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: Carlito, Calibri, sans-serif;
+  font-size: 9.4pt;
+  margin-bottom: 8mm;
+}
+.cover-meta td {
+  padding: 1.7mm 0;
+  border: 0;
+  border-top: 0.4pt solid var(--rule-soft);
+  vertical-align: top;
+}
+.cover-meta td:first-child {
+  width: 34mm;
+  color: var(--ink-faint);
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  font-size: 8.3pt;
+  padding-top: 2.2mm;
+}
+.cover-meta td:last-child { font-weight: 600; }
+
+.cover-foot {
+  font-family: Carlito, Calibri, sans-serif;
+  font-size: 8.6pt;
+  color: var(--ink-faint);
+  border-top: 1.2pt solid var(--accent);
+  padding-top: 3mm;
+}
+
+/* ---------- table of contents ---------- */
+
+.toc { break-after: page; }
+
+.toc h2 {
+  font-size: 14pt;
+  margin: 0 0 6mm;
+  border: 0;
+  padding: 0;
+}
+
+.toc ol { list-style: none; margin: 0; padding: 0; }
+
+.toc li {
+  display: flex;
+  align-items: baseline;
+  font-family: Carlito, Calibri, sans-serif;
+  font-size: 9.8pt;
+  padding: 1.15mm 0;
+  break-inside: avoid;
+}
+.toc li.lvl-3 {
+  padding-left: 8mm;
+  font-size: 9.1pt;
+  color: var(--ink-soft);
+}
+.toc .t-label { white-space: nowrap; }
+.toc .t-dots {
+  flex: 1;
+  border-bottom: 0.4pt dotted #b9c4bd;
+  margin: 0 2mm;
+  transform: translateY(-1.1mm);
+}
+.toc .t-page {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-faint);
+  min-width: 6mm;
+  text-align: right;
+}
+.toc li:not(.lvl-3) .t-label { font-weight: 600; }
+
+/* ---------- headings ---------- */
+
+h1, h2, h3, h4, h5 {
+  font-family: Carlito, Calibri, sans-serif;
+  font-weight: 700;
+  color: var(--ink);
+  break-after: avoid;
+  page-break-after: avoid;
+}
+
+h2 {
+  font-size: 15pt;
+  letter-spacing: -0.008em;
+  margin: 9mm 0 3.6mm;
+  padding-bottom: 1.6mm;
+  border-bottom: 1.1pt solid var(--accent);
+}
+h2:first-of-type { margin-top: 0; }
+
+h3 {
+  font-size: 11.6pt;
+  margin: 6.5mm 0 2.4mm;
+  color: #223a2e;
+}
+
+h4 {
+  font-size: 10.3pt;
+  margin: 5mm 0 1.8mm;
+}
+
+/* ---------- body text ---------- */
+
+p { margin: 0 0 2.9mm; orphans: 3; widows: 3; }
+
+strong { font-weight: 700; }
+em { font-style: italic; }
+
+ul, ol { margin: 0 0 3.2mm; padding-left: 6.2mm; }
+li { margin-bottom: 1.3mm; orphans: 2; widows: 2; }
+li > p { margin-bottom: 1.3mm; }
+
+a { color: var(--accent); text-decoration: none; }
+
+hr {
+  border: 0;
+  border-top: 0.5pt solid var(--rule);
+  margin: 6.5mm 0;
+}
+
+blockquote {
+  margin: 3.4mm 0 4mm;
+  padding: 2.6mm 0 2.6mm 5mm;
+  border-left: 2.2pt solid var(--accent);
+  background: var(--accent-bg);
+  padding-right: 4mm;
+  break-inside: avoid;
+}
+blockquote p { margin: 0; }
+blockquote p + p { margin-top: 2.2mm; }
+
+/* ---------- code ---------- */
+
+code {
+  font-family: "DejaVu Sans Mono", "Liberation Mono", monospace;
+  font-size: 0.855em;
+  background: var(--code-bg);
+  border: 0.4pt solid var(--rule-soft);
+  border-radius: 2px;
+  padding: 0.3mm 0.9mm;
+  word-break: break-word;
+}
+
+pre {
+  background: var(--code-bg);
+  border: 0.5pt solid var(--rule);
+  border-left: 2.2pt solid var(--accent);
+  border-radius: 2px;
+  padding: 3mm 3.4mm;
+  margin: 3.4mm 0 4mm;
+  overflow: visible;
+  white-space: pre-wrap;
+  break-inside: avoid;
+}
+pre code {
+  background: none;
+  border: 0;
+  padding: 0;
+  font-size: 8.9pt;
+  line-height: 1.42;
+  word-break: normal;
+}
+
+/* ---------- tables ---------- */
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 3.4mm 0 4.6mm;
+  font-family: Carlito, Calibri, sans-serif;
+  font-size: 8.9pt;
+  line-height: 1.38;
+  break-inside: avoid;
+}
+
+/* a long table may break, but never mid-row */
+table.long { break-inside: auto; }
+tr { break-inside: avoid; }
+
+thead { display: table-header-group; }
+
+th {
+  background: var(--accent-bg);
+  text-align: left;
+  font-weight: 700;
+  color: #1f4435;
+  padding: 1.5mm 2.1mm;
+  border: 0.4pt solid var(--rule);
+  border-bottom-width: 0.9pt;
+}
+
+td {
+  padding: 1.5mm 2.1mm;
+  border: 0.4pt solid var(--rule);
+  vertical-align: top;
+}
+
+tbody tr:nth-child(even) td { background: #fbfcfb; }
+
+/* an ID-ish first column stays narrow and does not wrap mid-token */
+td:first-child code, th:first-child code { white-space: nowrap; }
+
+table code {
+  font-size: 8.1pt;
+  background: #f0f2f0;
+  border-color: #e2e6e3;
+}
+
+/* ---------- figures ---------- */
+
+figure {
+  margin: 5mm 0 5.6mm;
+  text-align: center;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+figure img {
+  display: block;
+  margin: 0 auto;
+  max-width: 100%;
+  max-height: 212mm;
+  width: auto;
+  height: auto;
+}
+
+figure.tall img  { max-height: 222mm; }
+figure.wide img  { max-height: 120mm; }
+figure.strip img { max-height: 42mm; }
+
+figcaption {
+  font-family: Carlito, Calibri, sans-serif;
+  font-size: 8.5pt;
+  color: var(--ink-faint);
+  margin-top: 2.6mm;
+  line-height: 1.35;
+}
+figcaption .fig-no {
+  font-weight: 700;
+  color: var(--accent);
+}
+
+/* ---------- closing line ---------- */
+
+.doc-end {
+  margin-top: 8mm;
+  padding-top: 3mm;
+  border-top: 1.1pt solid var(--accent);
+  font-family: Carlito, Calibri, sans-serif;
+  font-size: 8.8pt;
+  color: var(--ink-faint);
+}

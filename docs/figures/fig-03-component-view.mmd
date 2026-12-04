@@ -1,0 +1,43 @@
+flowchart TB
+    subgraph CFG["Configuration"]
+        YAML[/"policies/default_policy.yaml"/]
+    end
+
+    subgraph CORE["Core"]
+        POLICY["policy.py<br/>loader · validator · Matcher<br/>anchor tiers"]
+        TEXT["text.py<br/>normalise() · index map<br/>map_span()"]
+        MODELS["models.py<br/>Turn · Transcript · Span<br/>Finding · Verdict · enums"]
+    end
+
+    subgraph DET["Detection"]
+        T1["detectors/deterministic.py<br/>TIER 1"]
+        T2["detectors/judge.py<br/>TIER 2 · HeuristicJudge<br/>LLMJudge · detect_injection"]
+    end
+
+    PIPE["pipeline.py<br/>orchestration<br/>INVARIANT ENFORCEMENT"]
+
+    subgraph EVAL["Evaluation"]
+        GEN["generate.py<br/>pools A and B · 16 scenarios"]
+        MET["metrics.py<br/>P · R · F1 · coverage<br/>silent misses"]
+        CLI["cli.py<br/>runs both pools<br/>prints the gap"]
+    end
+
+    subgraph TEST["Verification"]
+        TI["tests/test_invariants.py<br/>I1–I7"]
+        TA["tests/test_adversarial.py<br/>injection · obfuscation · scale"]
+    end
+
+    YAML --> POLICY
+    POLICY --> T1 & T2
+    TEXT --> T1 & T2
+    MODELS --> T1 & T2 & PIPE & GEN & MET
+    T1 --> PIPE
+    T2 --> PIPE
+    PIPE --> MET
+    GEN --> CLI
+    MET --> CLI
+    PIPE --> CLI
+    PIPE --> TI & TA
+
+    style PIPE fill:#e6edf7,stroke:#2f4f7f,stroke-width:2px
+    style TEST fill:#f4f4f4,stroke:#999

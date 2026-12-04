@@ -1,0 +1,13 @@
+flowchart TD
+    T["Transcript<br/>(untrusted)"] --> SIG["detect_injection()<br/>signature scan"]
+    SIG -->|"hit"| ESC["Abstain → escalate"]
+    SIG -->|"clean"| NON["Wrap in nonce-delimited<br/>data region<br/>(random token per call)"]
+    NON --> LLM["LLM judge"]
+    LLM --> VAL{"Reply validation<br/>correct rule id?<br/>well-formed?"}
+    VAL -->|"no"| DISC["Discard reply<br/>→ escalate"]
+    VAL -->|"yes"| USE["Use opinion"]
+    LLM -.->|"any exception"| ESC2["Abstain → escalate"]
+
+    style ESC fill:#fae8e8,stroke:#8f3a3a
+    style DISC fill:#fae8e8,stroke:#8f3a3a
+    style ESC2 fill:#fae8e8,stroke:#8f3a3a

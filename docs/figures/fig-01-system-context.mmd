@@ -1,0 +1,26 @@
+flowchart LR
+    C["Caller<br/>(human)"]
+    subgraph VP["Voice Agent Platform — out of scope"]
+        ASR["ASR<br/>speech to text"]
+        LLM["LLM<br/>reply generation"]
+        TTS["TTS<br/>text to speech"]
+    end
+    TS[("Transcript store")]
+    subgraph CG["CallGuard — this system"]
+        PIPE["Audit pipeline"]
+    end
+    POL[/"Policy file<br/>maintained by Compliance"/]
+    Q[["Human review queue"]]
+    DASH["Metrics and<br/>audit trail"]
+
+    C <--> ASR
+    ASR --> LLM --> TTS --> C
+    LLM --> TS
+    TS --> PIPE
+    POL --> PIPE
+    PIPE --> Q
+    PIPE --> DASH
+    Q --> POL
+
+    style CG fill:#e8f4ea,stroke:#2d6a4f,stroke-width:2px
+    style VP fill:#f4f4f4,stroke:#999,stroke-dasharray: 4 3

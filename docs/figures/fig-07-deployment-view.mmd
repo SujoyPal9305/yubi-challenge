@@ -1,0 +1,24 @@
+flowchart LR
+    subgraph PLAT["Voice platform"]
+        VA["Voice agent fleet"]
+    end
+    EV[["Transcript events<br/>queue / topic"]]
+    subgraph RUN["Audit workers — horizontally scalable"]
+        W1["CallGuard worker"]
+        W2["CallGuard worker"]
+        WN["CallGuard worker"]
+    end
+    PV[("Policy<br/>version-controlled")]
+    VS[("Verdict store<br/>append-only")]
+    HQ["Review console"]
+    OBS["Metrics / alerting"]
+
+    VA --> EV
+    EV --> W1 & W2 & WN
+    PV --> W1 & W2 & WN
+    W1 & W2 & WN --> VS
+    VS --> HQ
+    VS --> OBS
+    HQ -.->|"rule change"| PV
+
+    style RUN fill:#e8f4ea,stroke:#2d6a4f

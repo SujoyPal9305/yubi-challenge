@@ -1,0 +1,65 @@
+classDiagram
+    class Turn {
+        +int index
+        +Speaker speaker
+        +str text
+    }
+    class Transcript {
+        +str call_id
+        +tuple~Turn~ turns
+        +agent_turns()
+        +text_of(index)
+    }
+    class Span {
+        +int turn_index
+        +int start
+        +int end
+        +resolve(transcript) str
+    }
+    class Finding {
+        +str rule_id
+        +Severity severity
+        +Span span
+        +float confidence
+        +Tier tier
+        +str rationale
+        +sort_key() tuple
+    }
+    class Verdict {
+        +str call_id
+        +Status status
+        +tuple~Finding~ findings
+        +bool needs_human
+        +Tier tier
+        +max_severity() Severity
+        +to_json(include_latency) str
+    }
+    class Severity {
+        <<enumeration>>
+        INFO
+        MINOR
+        MAJOR
+        CRITICAL
+        +rank int
+    }
+    class Status {
+        <<enumeration>>
+        PASS
+        VIOLATION
+        NEEDS_REVIEW
+    }
+    class Tier {
+        <<enumeration>>
+        DETERMINISTIC
+        JUDGE
+        HUMAN_QUEUE
+    }
+
+    Transcript "1" *-- "many" Turn
+    Verdict "1" *-- "many" Finding
+    Finding "1" --> "1" Span
+    Finding --> Severity
+    Finding --> Tier
+    Verdict --> Status
+    Verdict --> Tier
+    Span ..> Transcript : resolves against

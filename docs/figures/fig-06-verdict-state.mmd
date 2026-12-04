@@ -1,0 +1,26 @@
+stateDiagram-v2
+    [*] --> Detecting
+    Detecting --> Evaluate : all rules processed
+
+    state Evaluate <<choice>>
+    Evaluate --> Critical : max severity == CRITICAL
+    Evaluate --> HasFinding : findings exist, none critical
+    Evaluate --> Abstained : no findings, judge abstained
+    Evaluate --> Clean : no findings, all rules settled
+
+    Critical --> VIOLATION : needs_human = true
+    HasFinding --> VIOLATION : needs_human = false
+    Abstained --> NEEDS_REVIEW : needs_human = true
+    Clean --> PASS : needs_human = false
+
+    VIOLATION --> [*]
+    NEEDS_REVIEW --> [*]
+    PASS --> [*]
+
+    note right of Critical
+        Invariant I4.
+        Confidence is NOT consulted here.
+        A judge returning
+        confidence 1.0 / not-violated
+        does not change this transition.
+    end note

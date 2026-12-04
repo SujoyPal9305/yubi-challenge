@@ -1,0 +1,38 @@
+sequenceDiagram
+    autonumber
+    participant Caller as Transcript
+    participant P as CallGuard.review()
+    participant N as text.normalise()
+    participant D as Tier 1
+    participant J as Tier 2 Judge
+    participant I as Invariant gate
+    participant O as Verdict
+
+    Caller->>P: Transcript(turns)
+    P->>N: normalise each turn
+    N-->>P: normalised text + index map
+
+    P->>D: evaluate all rules
+    loop per rule
+        Note over D: forbidden → match? → CONFIDENT<br/>required → present and in time?<br/>precondition → compare turn indices<br/>required_response → trigger fired? duty met?
+    end
+    D-->>P: confident findings + uncertain rule list
+
+    alt uncertain rules remain
+        P->>J: opine(transcript, rule)
+        Note over J: detect_injection()
+        alt injection or invalid reply
+            J-->>P: abstain
+        else
+            Note over J: exact → fuzzy over strong anchors
+            J-->>P: opinion + confidence
+        end
+    else nothing uncertain
+        Note over P,J: judge never invoked (I5)
+    end
+
+    Note over P: map spans back to original offsets (I2)
+    P->>I: findings + max severity
+    Note over I: CRITICAL → VIOLATION + human, always (I4)<br/>any finding → not PASS (I6)
+    I-->>O: exactly one verdict (I1)
+    O-->>Caller: sorted, deterministic JSON (I3)

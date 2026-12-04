@@ -1,0 +1,38 @@
+[
+  {
+    "slug": "fig-01-system-context",
+    "title": "System context"
+  },
+  {
+    "slug": "fig-02-cascade",
+    "title": "The three-tier cascade"
+  },
+  {
+    "slug": "fig-03-component-view",
+    "title": "Component view and dependency direction"
+  },
+  {
+    "slug": "fig-04-runtime-sequence",
+    "title": "Runtime view \u2014 the path of one call"
+  },
+  {
+    "slug": "fig-05-data-model",
+    "title": "Data model"
+  },
+  {
+    "slug": "fig-06-verdict-state",
+    "title": "Verdict decision logic"
+  },
+  {
+    "slug": "fig-07-deployment-view",
+    "title": "Deployment view (indicative)"
+  },
+  {
+    "slug": "fig-08-injection-defence",
+    "title": "Prompt-injection defence path"
+  },
+  {
+    "slug": "fig-09-delivery-phases",
+    "title": "Delivery phases"
+  }
+]
