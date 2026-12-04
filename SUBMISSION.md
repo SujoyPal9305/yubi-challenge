@@ -3,7 +3,7 @@
 **Candidate Name:** Sujoy Pal
 **Institution & Roll Identifier:** VIT Bhopal University | 23BHI10075
 **GitHub Repository Link:** https://github.com/SujoyPal9305/yubi-challenge
-**Target Commit Hash:** `<FILL IN>`
+**Target Commit Hash:** `a91c3514d302fde440f6e94151a393d76bedf23b`
 
 ## 1. Problem Definition
 
