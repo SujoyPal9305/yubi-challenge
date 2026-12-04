@@ -299,7 +299,10 @@ def build_judge():
 
 
 def opinion_to_finding(op: JudgeOpinion, rule: Rule, transcript: Transcript) -> Finding:
-    span = op.span or Span(0, 0, min(len(transcript.turns[0].text), 120))
+    # A transcript with no turns has no text to cite. Fall back to an empty
+    # span rather than indexing turns[0], which would raise on empty input.
+    first_len = len(transcript.turns[0].text) if transcript.turns else 0
+    span = op.span or Span(0, 0, min(first_len, 120))
     return Finding(
         rule_id=rule.id, severity=rule.severity, span=span,
         evidence=op.evidence or span.resolve(transcript),

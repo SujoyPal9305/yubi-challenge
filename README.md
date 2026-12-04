@@ -167,7 +167,7 @@ The transcript is attacker-controlled. `tests/test_adversarial.py` asserts:
 │   ├── generate.py          labelled corpus, two disjoint phrasing pools
 │   ├── metrics.py           per-rule P/R/F1, coverage, silent misses, latency
 │   └── cli.py               entry point
-└── tests/                   34 tests: invariants, adversarial, edge conditions
+└── tests/                   73 tests: invariants, adversarial, execution
 ```
 
 ## Adding a rule

@@ -74,13 +74,33 @@ class CallGuard:
 
         for rule_id in result.uncertain:                      # I5: only these
             rule = self.policy.by_id(rule_id)
-            op = self.judge.opine(transcript, rule)
             self.stats.judge_invocations += 1
 
-            if op.confidence < self.settle_threshold:
+            # The judge is the one component that can fail at runtime: it may
+            # call out to a model, and a judge is pluggable, so its code is not
+            # necessarily ours. Any failure - an exception, a malformed reply,
+            # or an answer about a different rule - is treated as abstention
+            # and escalated. Tier 2 breaking costs a human review; it must
+            # never cost a missed violation, and must never pass the call.
+            try:
+                op = self.judge.opine(transcript, rule)
+                if op.rule_id != rule.id:
+                    raise ValueError(
+                        f"judge answered about {op.rule_id!r}, asked about {rule.id!r}")
+                confidence = float(op.confidence)
+                bool(op.violated)
+            except Exception as exc:                          # noqa: BLE001
                 needs_human = True
                 notes.append(
-                    f"{rule_id}: judge confidence {op.confidence:.2f} below "
+                    f"{rule_id}: judge unavailable or returned an invalid reply "
+                    f"({type(exc).__name__}) — escalated for human review"
+                )
+                continue
+
+            if confidence < self.settle_threshold:
+                needs_human = True
+                notes.append(
+                    f"{rule_id}: judge confidence {confidence:.2f} below "
                     f"{self.settle_threshold:.2f} — routed for human review "
                     f"({result.reasons.get(rule_id, '')})".strip()
                 )

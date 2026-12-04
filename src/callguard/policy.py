@@ -189,7 +189,22 @@ def load_policy(path: str | Path) -> Policy:
     path = Path(path)
     if not path.exists():
         raise PolicyError(f"policy file not found: {path}")
-    data = yaml.safe_load(path.read_text(encoding="utf-8"))
+
+    # Everything below turns an operator's mistake into one readable error.
+    # A policy that fails to load must say why in a sentence, not in a
+    # traceback: the person fixing it is on the compliance side, not here.
+    try:
+        text = path.read_text(encoding="utf-8")
+    except UnicodeDecodeError as exc:
+        raise PolicyError(f"{path}: not valid UTF-8 text ({exc})") from exc
+    except OSError as exc:
+        raise PolicyError(f"{path}: cannot be read ({exc})") from exc
+
+    try:
+        data = yaml.safe_load(text)
+    except yaml.YAMLError as exc:
+        raise PolicyError(f"{path}: not valid YAML ({exc})") from exc
+
     if not isinstance(data, dict):
         raise PolicyError(f"{path}: top level must be a mapping")
     if "rules" not in data or not data["rules"]:
@@ -203,6 +218,13 @@ def load_policy(path: str | Path) -> Policy:
             raise PolicyError(f"duplicate rule id {r.id!r}")
         seen.add(r.id)
 
-    return Policy(version=int(data.get("version", 1)),
+    try:
+        version = int(data.get("version", 1))
+    except (TypeError, ValueError) as exc:
+        raise PolicyError(
+            f"{path}: version must be an integer, got {data.get('version')!r}"
+        ) from exc
+
+    return Policy(version=version,
                   name=str(data.get("name", path.stem)),
                   rules=rules)

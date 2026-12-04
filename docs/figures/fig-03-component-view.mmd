@@ -25,6 +25,7 @@ flowchart TB
     subgraph TEST["Verification"]
         TI["tests/test_invariants.py<br/>I1–I7"]
         TA["tests/test_adversarial.py<br/>injection · obfuscation · scale"]
+        TE["tests/test_execution.py<br/>success paths · graceful failure"]
     end
 
     YAML --> POLICY
@@ -37,7 +38,7 @@ flowchart TB
     GEN --> CLI
     MET --> CLI
     PIPE --> CLI
-    PIPE --> TI & TA
+    PIPE --> TI & TA & TE
 
     style PIPE fill:#e6edf7,stroke:#2f4f7f,stroke-width:2px
     style TEST fill:#f4f4f4,stroke:#999

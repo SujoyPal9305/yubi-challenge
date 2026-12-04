@@ -60,6 +60,15 @@ class Transcript:
         return tuple(t for t in self.turns if t.speaker is Speaker.AGENT)
 
     def text_of(self, turn_index: int) -> str:
+        """Text of a turn, or "" if the index is out of range.
+
+        Out of range means a degenerate transcript, not a programming error:
+        a call with no turns at all still has to receive a verdict (I1), and
+        an auditor that raises on empty input stops auditing everything behind
+        it. Absent evidence reads as absent, never as a crash.
+        """
+        if not -len(self.turns) <= turn_index < len(self.turns):
+            return ""
         return self.turns[turn_index].text
 
 
@@ -75,7 +84,7 @@ class Span:
     end: int
 
     def resolve(self, transcript: Transcript) -> str:
-        return transcript.turns[self.turn_index].text[self.start:self.end]
+        return transcript.text_of(self.turn_index)[self.start:self.end]
 
 
 @dataclass(frozen=True, slots=True)

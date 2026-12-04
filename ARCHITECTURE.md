@@ -318,6 +318,7 @@ flowchart TB
     subgraph TEST["Verification"]
         TI["tests/test_invariants.py<br/>I1–I7"]
         TA["tests/test_adversarial.py<br/>injection · obfuscation · scale"]
+        TE["tests/test_execution.py<br/>success paths · graceful failure"]
     end
 
     YAML --> POLICY
@@ -330,7 +331,7 @@ flowchart TB
     GEN --> CLI
     MET --> CLI
     PIPE --> CLI
-    PIPE --> TI & TA
+    PIPE --> TI & TA & TE
 
     style PIPE fill:#e6edf7,stroke:#2f4f7f,stroke-width:2px
     style TEST fill:#f4f4f4,stroke:#999
@@ -549,7 +550,7 @@ An invariant is a property that must hold for every call, always — not usually
 
 The two stub judges are the most load-bearing tests in the suite because they apply adversarial pressure to the system's own safety logic rather than to its detection accuracy. An invariant recorded only in a README is an aspiration; an invariant with a hostile test is a property.
 
-**34 tests, all passing.** The container build runs them as a gate (§13, ADR-7), so the invariants are a property of the artefact rather than of the author's discipline.
+**73 tests, all passing.** The container build runs them as a gate (§13, ADR-7), so the invariants are a property of the artefact rather than of the author's discipline.
 
 ---
 
@@ -733,7 +734,7 @@ Standard precision and recall treat "uncertain, escalated to a human" as a **fai
 | **Silent misses** | **0** |
 | Tier 2 invocation rate | **9.9%** |
 | Throughput, single thread | **848 calls/s** — 733× the 100k/day requirement |
-| Tests | **34, all passing** |
+| Tests | **73, all passing** |
 
 ### 15.1 Defect 1 — fuzzy matcher flattened regex alternations
 
@@ -770,6 +771,23 @@ I believed `"forqualitypurposes"` was fuzzy-matching `"forsecuritypurposes"` at 
 
 The pattern across every row: **degrade toward the human queue, never toward PASS.**
 
+Three of these rows began as defects rather than design. Writing the execution
+suite (`tests/test_execution.py`) found that a malformed policy file surfaced a
+raw YAML parser traceback instead of a `PolicyError`; that a transcript with
+zero turns raised `IndexError` when the judge built a span from `turns[0]`; and
+that a judge raising an exception propagated out of `CallGuard.review()` and
+aborted the audit, because the documented abstain-on-failure behaviour existed
+only inside `LLMJudge` and not at the pipeline boundary. A pluggable judge whose
+code is not ours could therefore stop the whole audit.
+
+All three are now enforced at the boundary: the loader converts every
+configuration fault into one readable `PolicyError`, span resolution returns an
+empty string rather than raising on an out-of-range turn, and the pipeline
+treats any judge exception, malformed reply, or answer about the wrong rule as
+abstention and escalates. The last of these also moves the wrong-rule check from
+one judge implementation to the pipeline, so it now protects against any judge,
+not just the LLM one.
+
 ---
 
 ## 17. Delivery plan
@@ -790,7 +808,7 @@ flowchart LR
 | **2 — Detection spine** | Tier 1, `forbidden_claim` only — one rule end to end | One violation detected with a correct span |
 | **3 — Measurement** | `generate.py` pool A, `metrics.py`; *then* add the remaining three rule types | Per-rule metrics visible before detection is complete |
 | **4 — Adjudication** | `judge.py` offline; `pipeline.py` with the invariant gate | Judge rate measured; tier boundary observable |
-| **5 — Verification** | `test_invariants.py` with adversarial stubs; **add pool B**; `test_adversarial.py`; `LLMJudge` | 34 tests pass; generalisation gap measured and acceptable |
+| **5 — Verification** | `test_invariants.py` with adversarial stubs; **add pool B**; `test_adversarial.py`; `LLMJudge` | invariant and adversarial suites pass; generalisation gap measured and acceptable |
 | **6 — Packaging** | Dockerfile with test gate, Makefile, this document, `SUBMISSION.md` | Clean clone builds and runs; tests gate the image |
 
 Two orderings in that table are counter-intuitive and both were decisive:
