@@ -15,9 +15,15 @@ silently marking them compliant.
 make run
 ```
 
+Or, without `make`:
+
+```bash
+docker build -t callguard:latest . && docker run --rm callguard:latest
+```
+
 That builds the container and runs the full evaluation on generated sample data.
 The build runs the test suite and fails if any invariant is broken. Total runtime
-is a few seconds; the brief allows three minutes.
+is under a minute; the brief allows three.
 
 Without Docker:
 
