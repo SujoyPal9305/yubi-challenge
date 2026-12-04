@@ -3,7 +3,8 @@
 **Candidate Name:** Sujoy Pal
 **Institution & Roll Identifier:** VIT Bhopal University | 23BHI10075
 **GitHub Repository Link:** https://github.com/SujoyPal9305/yubi-challenge
-**Target Commit Hash:** `7d0ef878a8ae6bf2630b3a08e38030ea658b6cc3`
+**Target Commit Hash:** `0d6f6915532293a9854caf9bdafde03f31fe054a`
+
 ## 1. Problem Definition
 
 Autonomous voice agents place 100,000 calls daily. A fraction breach policy: no recording
@@ -43,8 +44,8 @@ no code change; the loader rejects rules that could never match.
 
 Normalisation folds spacing, hyphenation, capitals and digit substitution into
 one form, while an index map preserves offsets so citations quote real text. Frozen dataclasses with sorted serialisation give byte-stable output. The
-judge is an interface: offline and deterministic by default, so the container
-needs no API key, with an LLM adapter behind one env var.
+judge is an interface: offline and deterministic by default — no API key needed —
+with an LLM adapter behind one env var.
 
 ## 5. Invariants, Concurrency & Edge Conditions
 
@@ -63,7 +64,7 @@ that throws — every failure path degrades toward the human queue, never PASS.
 
 ## 6. Empirical Benchmarks & Performance Metrics
 
-640 calls/pool, offline judge, single thread, Python 3.12.
+640 synthetic calls/pool, offline judge, single thread, Python 3.12.
 
 | | A | held-out B |
 |---|---|---|
@@ -79,14 +80,14 @@ requirement; latency p50/p95/p99 ≈ 0.4/3.6/5.5 ms.
 
 ## 7. Trade-Off Analysis & Scalability Limits
 
-Rules-as-data limits expressiveness, keeping policy reviewable by compliance
-staff.
+Cost versus certainty, as in §2. Rules-as-data limits expressiveness, keeping
+policy reviewable by compliance staff.
 
 At 10× the bottleneck is tier 2: judge calls are network-bound; tier 1 is
-CPU-bound and shardable by call. Remediation: queue tier-2 work asynchronously,
-batch by rule, cache opinions keyed by (rule, normalised turn) since scripted
-phrasings repeat. The human queue is the real ceiling, reduced by
-promoting recurring escalations into patterns.
+CPU-bound and shardable. Remediation: queue tier-2 work asynchronously, batch by
+rule, cache opinions keyed by (rule, normalised turn) — scripted phrasings
+repeat. The human queue is the real ceiling, reduced by promoting recurring
+escalations into patterns.
 
 ## 8. AI Assistance Audit Log
 
