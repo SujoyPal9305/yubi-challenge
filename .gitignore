@@ -1,0 +1,10 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+verdicts.jsonl
+*.egg-info/
+
+# generated
+docs/_render.html
+**/__pycache__/

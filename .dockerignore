@@ -1,0 +1,9 @@
+.git
+.gitignore
+__pycache__
+**/__pycache__
+.pytest_cache
+*.pyc
+verdicts.jsonl
+data/
+SUBMISSION.md

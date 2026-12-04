@@ -1,0 +1,3 @@
+# Runtime dependencies. Exact pins — the brief requires total build
+# reproducibility and treats an unpinned build as instant failure.
+PyYAML==6.0.3
