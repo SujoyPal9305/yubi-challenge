@@ -19,6 +19,7 @@ ends up in front of a human.
 from __future__ import annotations
 
 import json
+import re
 import tempfile
 import textwrap
 import time
@@ -483,3 +484,55 @@ def test_no_failure_path_anywhere_produces_a_pass(policy, make_call):
             verdict = guard.review(transcript)
             assert verdict.status is not Status.PASS, (
                 f"{transcript.call_id} passed under {judge.name}")
+
+
+# =========================================================================== #
+# EVIDENCE QUALITY
+#
+# Invariant I2 says every finding resolves to its evidence. Resolving to *some*
+# text is not enough: a finding that quotes the greeting while its rationale
+# names turn 3 puts an unrelated sentence in front of a reviewer, which is the
+# exact failure the span mechanism exists to prevent.
+# =========================================================================== #
+
+def test_judge_findings_cite_the_turn_their_rationale_names(policy):
+    """Regression: span-less judge opinions used to default to turn 0.
+
+    Measured before the fix: 160 of 400 judge-tier findings on pool A cited a
+    turn other than the one their own rationale identified.
+    """
+    from callguard.generate import generate
+
+    guard = CallGuard(policy)
+    mismatched, total = [], 0
+    for labelled in generate(240, pool="a") + generate(240, pool="b"):
+        transcript = labelled.transcript
+        for finding in guard.review(transcript).findings:
+            if finding.tier is not Tier.JUDGE:
+                continue
+            total += 1
+            named = re.search(r"turn (\d+)", finding.rationale or "")
+            if named and int(named.group(1)) != finding.span.turn_index:
+                mismatched.append(
+                    f"{finding.rule_id}: rationale says turn {named.group(1)}, "
+                    f"span cites turn {finding.span.turn_index}")
+
+    assert total > 0, "no judge-tier findings produced; the test proves nothing"
+    assert not mismatched, (
+        f"{len(mismatched)} of {total} judge findings cite the wrong turn:\n  "
+        + "\n  ".join(mismatched[:5]))
+
+
+def test_precondition_evidence_points_at_the_trigger_not_the_greeting(guard, make_call):
+    """The offending event is the balance disclosure, not 'hello'."""
+    transcript = make_call(
+        "evidence-anchor",
+        ("agent", "Good morning, this call is being recorded."),
+        ("agent", "I am an automated assistant."),
+        ("agent", "Your outstanding balance is 31,000 rupees."),
+    )
+    verdict = guard.review(transcript)
+    findings = [f for f in verdict.findings if f.rule_id == "verify_before_account_data"]
+    assert findings, "expected a precondition violation"
+    quoted = findings[0].span.resolve(transcript)
+    assert "balance" in quoted.lower(), f"cited the wrong turn: {quoted!r}"

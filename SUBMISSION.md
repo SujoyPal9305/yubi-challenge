@@ -3,7 +3,8 @@
 **Candidate Name:** Sujoy Pal
 **Institution & Roll Identifier:** VIT Bhopal University | 23BHI10075
 **GitHub Repository Link:** https://github.com/SujoyPal9305/yubi-challenge
-**Target Commit Hash:** `f0981c11762e8fac05453476753eaa94b2c1e167`
+**Target Commit Hash:** `0d6f6915532293a9854caf9bdafde03f31fe054a`
+
 ## 1. Problem Definition
 
 Autonomous voice agents place 100,000 calls daily. A fraction breach policy: no recording
@@ -57,7 +58,7 @@ severity beating confidence is a pipeline property, not a cooperative model's.
 
 The transcript is attacker-controlled. Four injection styles are tested both
 ways: they can neither suppress nor manufacture a finding, and a reply naming the
-wrong rule is **discarded in code**, escalating the call. 73 tests also cover
+wrong rule is **discarded in code**, escalating the call. 75 tests also cover
 obfuscation, 800-turn calls, empty transcripts, malformed policies and a judge
 that throws — every failure path degrades toward the human queue, never PASS.
 
@@ -105,4 +106,4 @@ violations.
 **Fix.** Match per-alternative literal anchors rather than the flattened pattern.
 Silent misses fell 48 → 13, then to 0 after a related digit-folding defect. Both
 were found by the assistant through measurement, not code review;
-ARCHITECTURE.md §15–16 records all five.
+ARCHITECTURE.md §15–16 records all six.

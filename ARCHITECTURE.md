@@ -550,7 +550,7 @@ An invariant is a property that must hold for every call, always — not usually
 
 The two stub judges are the most load-bearing tests in the suite because they apply adversarial pressure to the system's own safety logic rather than to its detection accuracy. An invariant recorded only in a README is an aspiration; an invariant with a hostile test is a property.
 
-**73 tests, all passing.** The container build runs them as a gate (§13, ADR-7), so the invariants are a property of the artefact rather than of the author's discipline.
+**75 tests, all passing.** The container build runs them as a gate (§13, ADR-7), so the invariants are a property of the artefact rather than of the author's discipline.
 
 ---
 
@@ -734,7 +734,7 @@ Standard precision and recall treat "uncertain, escalated to a human" as a **fai
 | **Silent misses** | **0** |
 | Tier 2 invocation rate | **9.9%** |
 | Throughput, single thread | **≈800 calls/s** — ~690× the 100k/day requirement |
-| Tests | **73, all passing** |
+| Tests | **75, all passing** |
 
 ### 15.1 Defect 1 — fuzzy matcher flattened regex alternations
 
@@ -780,7 +780,22 @@ aborted the audit, because the documented abstain-on-failure behaviour existed
 only inside `LLMJudge` and not at the pipeline boundary. A pluggable judge whose
 code is not ours could therefore stop the whole audit.
 
-All three are now enforced at the boundary: the loader converts every
+A sixth defect was found by auditing the output rather than the code. When the
+judge returned an opinion without a span, `opinion_to_finding` fell back to
+`Span(0, 0, …)` — turn 0, the greeting. Measured across the development corpus,
+**160 of 400 judge-tier findings (40%) cited a turn other than the one their own
+rationale named**: a reviewer would have been shown "Good morning, this call is
+being recorded" as the evidence that account data preceded identity
+verification. Invariant I2's test passed throughout, because the span did
+resolve to real text — just not to the right text.
+
+The fallback now anchors on the offending event: the trigger turn for an
+ordering rule, the turn carrying the rule's own vocabulary for a content rule.
+Mismatches are 0 of 839 across both pools, and a regression test asserts it.
+This is the clearest case in the project of a test that measured the letter of
+an invariant rather than its purpose.
+
+All three of the earlier defects are now enforced at the boundary: the loader converts every
 configuration fault into one readable `PolicyError`, span resolution returns an
 empty string rather than raising on an out-of-range turn, and the pipeline
 treats any judge exception, malformed reply, or answer about the wrong rule as

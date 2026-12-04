@@ -298,11 +298,47 @@ def build_judge():
     return HeuristicJudge()
 
 
+def _evidence_turn(rule: Rule, transcript: Transcript) -> int | None:
+    """The turn a span should cite when the judge supplies none.
+
+    For an ordering rule, the offending event is the trigger: the caller asked
+    not to be called again, or the agent stated a balance. Citing turn 0 - the
+    greeting - puts an unrelated quote in front of the reviewer, which is the
+    exact failure the span mechanism exists to prevent. For a content rule
+    there is no trigger, so the last turn by the rule's speaker is the closest
+    honest anchor.
+    """
+    norms = [(t.index, t.speaker, normalise(t.text)[0]) for t in transcript.turns]
+
+    if rule.trigger is not None:
+        for idx, spk, n in norms:
+            if spk is rule.trigger.speaker and rule.trigger.first_match(n):
+                return idx
+
+    # A content rule has no trigger, so anchor on the turn that carries the
+    # rule's own vocabulary - that is where the judge was looking.
+    if rule.matcher is not None:
+        for idx, spk, n in norms:
+            if spk is rule.matcher.speaker and rule.matcher.any_anchor_in(n):
+                return idx
+
+    speaker = rule.speaker or (rule.requires.speaker if rule.requires else None)
+    if speaker is not None:
+        own = [idx for idx, spk, _ in norms if spk is speaker]
+        if own:
+            return own[-1]
+    return 0 if norms else None
+
+
 def opinion_to_finding(op: JudgeOpinion, rule: Rule, transcript: Transcript) -> Finding:
-    # A transcript with no turns has no text to cite. Fall back to an empty
-    # span rather than indexing turns[0], which would raise on empty input.
-    first_len = len(transcript.turns[0].text) if transcript.turns else 0
-    span = op.span or Span(0, 0, min(first_len, 120))
+    if op.span is not None:
+        span = op.span
+    elif not transcript.turns:
+        # Nothing to cite. An empty span is honest; indexing turns[0] would raise.
+        span = Span(0, 0, 0)
+    else:
+        idx = _evidence_turn(rule, transcript) or 0
+        span = Span(idx, 0, min(len(transcript.text_of(idx)), 120))
     return Finding(
         rule_id=rule.id, severity=rule.severity, span=span,
         evidence=op.evidence or span.resolve(transcript),
