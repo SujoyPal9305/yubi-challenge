@@ -3,7 +3,8 @@
 **Candidate Name:** Sujoy Pal
 **Institution & Roll Identifier:** VIT Bhopal University | 23BHI10075
 **GitHub Repository Link:** https://github.com/SujoyPal9305/yubi-challenge
-**Target Commit Hash:** `2a1081d5f386b1db72fc87c04d16ba84133ed817`
+**Target Commit Hash:** `0d6f6915532293a9854caf9bdafde03f31fe054a`
+
 ## 1. Problem Definition
 
 Autonomous voice agents place 100,000 calls daily. A fraction breach policy: no recording
@@ -75,7 +76,7 @@ that throws — every failure path degrades toward the human queue, never PASS.
 Pool B uses independently written phrasings; the +0.021 drop is small and
 non-zero. Labels derive from call composition, not text, so they cannot agree
 with a detector bug. Throughput ≈800 calls/sec single-threaded, ~690× the
-requirement; latency p50/p95/p99 = 0.37/3.59/5.48 ms.
+requirement; latency p50/p95/p99 ≈ 0.4/3.6/5.5 ms.
 
 ## 7. Trade-Off Analysis & Scalability Limits
 

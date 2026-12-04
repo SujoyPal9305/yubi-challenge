@@ -222,7 +222,7 @@ Each assumption is stated with its consequence if false, because an architecture
 
 | ID | Requirement | Target | Measured |
 |---|---|---|---|
-| NFR1 | Throughput | ≥ 1.2 calls/s (100k/day) | **848 calls/s** single-thread (733×) |
+| NFR1 | Throughput | ≥ 1.2 calls/s (100k/day) | **≈800 calls/s** single-thread (~690×) |
 | NFR2 | Determinism | byte-identical repeat output | enforced by test |
 | NFR3 | Silent misses | 0 | **0** |
 | NFR4 | Generalisation gap (F1, pool A → held-out pool B) | < 0.10 | **0.021** |
@@ -530,7 +530,7 @@ Three properties make this deployment straightforward, and all three are consequ
 2. **The verdict store is append-only.** Combined with frozen records and deterministic serialisation, re-auditing history after a policy change produces a comparable, diffable record.
 3. **Policy is an input, not a build artefact.** A rule change is a config rollout.
 
-Capacity: measured 848 calls/s single-threaded means one worker covers 100k/day in ~2 minutes. Replication is for availability and for burst re-audit, not for throughput.
+Capacity: measured ≈800 calls/s single-threaded means one worker covers 100k/day in about two minutes. Replication is for availability and for burst re-audit, not for throughput.
 
 ---
 
@@ -733,7 +733,7 @@ Standard precision and recall treat "uncertain, escalated to a human" as a **fai
 | Generalisation gap | **0.021** |
 | **Silent misses** | **0** |
 | Tier 2 invocation rate | **9.9%** |
-| Throughput, single thread | **848 calls/s** — 733× the 100k/day requirement |
+| Throughput, single thread | **≈800 calls/s** — ~690× the 100k/day requirement |
 | Tests | **73, all passing** |
 
 ### 15.1 Defect 1 — fuzzy matcher flattened regex alternations

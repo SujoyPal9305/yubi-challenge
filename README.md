@@ -98,7 +98,7 @@ other 90.1% cost nothing.
 | macro coverage | 1.000 | 1.000 |
 | **silent misses** | **0 of 600** | **0 of 600** |
 | judge invocation rate | 9.9% | 9.8% |
-| routed to human | 37.5% | 39.1% |
+| routed to human | 37.5% | 40.2% |
 
 **Pool B is held out.** It contains different phrasings of the same intents,
 written separately from the ones the detectors were developed against. The
@@ -109,8 +109,9 @@ would suggest the two pools were not really independent.
 that was neither flagged nor escalated, and so left the pipeline marked
 compliant. Escalations are a cost; silent misses are a failure. There are none.
 
-Throughput is **848 calls/sec single-threaded**, which is 733× the 100,000/day
-requirement. Latency p50 / p95 / p99 is 0.39 / 3.42 / 5.50 ms.
+Throughput is **≈800 calls/sec single-threaded**, around 690× the 100,000/day
+requirement. Latency p50 / p95 / p99 is ≈0.4 / 3.6 / 5.5 ms; both vary with the
+host, so treat them as orders of magnitude rather than fixed values.
 
 ---
 
