@@ -158,9 +158,12 @@ The transcript is attacker-controlled. `tests/test_adversarial.py` asserts:
 ```
 ├── README.md
 ├── SUBMISSION.md            technical write-up
-├── Dockerfile               pinned; runs the test suite at build time
+├── ARCHITECTURE.md          full architecture description, 9 diagrams
+├── Dockerfile               pinned to a digest; runs the test suite at build time
 ├── Makefile                 `make run`
-├── requirements.txt         exact pins
+├── pyproject.toml           package metadata
+├── requirements.txt         exact pins (requirements-dev.txt adds pytest)
+├── docs/                    the architecture document as a PDF, and its build
 ├── policies/
 │   └── default_policy.yaml  the policy IS data — 7 rules, 4 rule types
 ├── src/callguard/
