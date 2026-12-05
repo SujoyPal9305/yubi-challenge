@@ -3,7 +3,7 @@
 **Candidate Name:** Sujoy Pal
 **Institution & Roll Identifier:** VIT Bhopal University | 23BHI10075
 **GitHub Repository Link:** https://github.com/SujoyPal9305/yubi-challenge
-**Target Commit Hash:** `493262f379d486e597f2314a1f73972664f87d1b`
+**Target Commit Hash:** `e58bcbb0d4bd0fdbd7b62cac84ac0fe4c90a95f3`
 ## 1. Problem Definition
 
 Autonomous voice agents place 100,000 calls daily. A fraction breach policy: no recording
@@ -31,15 +31,15 @@ on critical rules. Zero silent misses was the objective.
 ## 3. User Interface Design
 
 CLI (`make run`): a per-rule report plus JSON-lines verdicts carrying findings,
-severity, confidence, settling tier and a span citing the offending text — the
-same records the human queue consumes.
+severity, confidence, settling tier and a span citing the offending text — as
+consumed by the human queue.
 
 ## 4. System Architecture & Technical Approach
 
 The policy is **data** (`default_policy.yaml`), not code: four rule types —
 `required_phrase`, `forbidden_claim`, `precondition` (X requires Y earlier) and
 `required_response` (caller does X, agent must do Y later). Adding a rule needs
-no code change; the loader rejects rules that could never match.
+no code change; the loader rejects unmatchable rules.
 
 Normalisation folds spacing, hyphenation, capitals and digit substitution into
 one form, while an index map preserves offsets so citations quote real text. Frozen dataclasses with sorted serialisation give byte-stable output. The
@@ -90,17 +90,17 @@ escalations into patterns.
 
 ## 8. AI Assistance Audit Log
 
-**AI tooling used:** Claude (Anthropic), as a pair-programming assistant for code
+**AI tooling:** Claude (Anthropic), as a pair-programming assistant for code
 and documentation. No other LLM engines or AI utilities.
 
 **Flawed logic it produced.** The judge's fuzzy matcher stripped regex
 metacharacters to build its comparison string, so `(speak|talk)toa?(human|person)`
 flattened to `speaktalktoahumanperson`, which no transcript can match. The judge
-found nothing, reported those rules "not engaged", and silently passed real
+found nothing, reported those rules "not engaged", and silently passed
 violations.
 
 **Diagnosis.** Per-rule recall was exactly 0.000 on alternation-heavy rules,
-1.000 on simple ones. A clean zero is a plumbing fault, not a modelling one.
+1.000 on simple. A clean zero is a plumbing fault, not a modelling one.
 
 **Fix.** Match per-alternative literal anchors rather than the flattened pattern.
 Silent misses fell 48 → 13, then to 0 after a related digit-folding defect. Both
