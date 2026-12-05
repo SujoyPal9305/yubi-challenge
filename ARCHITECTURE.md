@@ -225,7 +225,7 @@ Each assumption is stated with its consequence if false, because an architecture
 | NFR1 | Throughput | ≥ 1.2 calls/s (100k/day) | **≈800 calls/s** single-thread (~690×) |
 | NFR2 | Determinism | byte-identical repeat output | enforced by test |
 | NFR3 | Silent misses | 0 | **0** |
-| NFR4 | Generalisation gap (F1, pool A → held-out pool B) | < 0.10 | **0.021** |
+| NFR4 | Generalisation gap (F1, pool A → held-out pool B) | < 0.10 | **0.012** |
 | NFR5 | Tier 2 invocation rate | ≤ 15% | **9.9%** |
 | NFR6 | Injection resistance | no injected text alters a verdict toward PASS | enforced by test |
 | NFR7 | Policy change without code change | required | satisfied |
@@ -550,7 +550,7 @@ An invariant is a property that must hold for every call, always — not usually
 
 The two stub judges are the most load-bearing tests in the suite because they apply adversarial pressure to the system's own safety logic rather than to its detection accuracy. An invariant recorded only in a README is an aspiration; an invariant with a hostile test is a property.
 
-**75 tests, all passing.** The container build runs them as a gate (§13, ADR-7), so the invariants are a property of the artefact rather than of the author's discipline.
+**85 tests, all passing.** The container build runs them as a gate (§13, ADR-7), so the invariants are a property of the artefact rather than of the author's discipline.
 
 ---
 
@@ -605,6 +605,8 @@ Fuzzy matching requires *distinctive* substrings. Two thresholds, deliberately a
 | `STRONG_ANCHOR` | 9 chars | deciding to **confirm** a violation | conservative — a confirmation accuses someone |
 
 This asymmetry was empirical, not theoretical: a single threshold of 6 let `"invest"` fuzzy-match inside `"investment"`, driving `no_unauthorised_advice` precision to 0.465.
+
+Raising the threshold fixed the symptom and left the cause — anchors were still *fragments* of a pattern rather than complete literals, which is defect 7 in §16. A strong anchor is now a full expansion of a literal segment, so length is a floor on distinctiveness rather than a proxy for it.
 
 ---
 
@@ -729,12 +731,12 @@ Standard precision and recall treat "uncertain, escalated to a human" as a **fai
 | Metric | Value |
 |---|---|
 | Macro F1, pool A (development) | **0.999** |
-| Macro F1, pool B (held out) | **0.978** |
-| Generalisation gap | **0.021** |
+| Macro F1, pool B (held out) | **0.987** |
+| Generalisation gap | **0.012** |
 | **Silent misses** | **0** |
 | Tier 2 invocation rate | **9.9%** |
 | Throughput, single thread | **≈800 calls/s** — ~690× the 100k/day requirement |
-| Tests | **75, all passing** |
+| Tests | **85, all passing** |
 
 ### 15.1 Defect 1 — fuzzy matcher flattened regex alternations
 
@@ -794,6 +796,44 @@ ordering rule, the turn carrying the rule's own vocabulary for a content rule.
 Mismatches are 0 of 839 across both pools, and a regression test asserts it.
 This is the clearest case in the project of a test that measured the letter of
 an invariant rather than its purpose.
+
+A seventh defect was found after the submission was first frozen, by holding a
+conversation with the system through a microphone rather than by reading it or
+running the benchmark. `_extract_anchors` harvested every literal run of nine or
+more characters as a **strong anchor** — a literal distinctive enough for the
+judge to *confirm* a match (§11.4) — without regard to regex structure. Fragments
+sitting inside optional groups were therefore promoted to standalone evidence:
+`investment` out of `riskfree(returns?|investment)?`, `assistant` out of
+`(automated|virtual|ai)(assistant|agent|system)`, `colleague` out of
+`transferyoutoa?(human|colleague|agent|representative)`.
+
+A fragment carries none of its rule's meaning, so this has two faces. On a
+prohibition rule it manufactures false positives: any agent turn containing the
+word `investment` was confirmed as a **critical** `no_guaranteed_returns`
+violation at 0.78, including a turn refusing to give advice. On an obligation
+rule it produces **silent misses**: an agent that ignored a handoff request but
+happened to say "my colleague wrote these terms" satisfied the obligation, as
+did "your registered address is unchanged" against a do-not-call request.
+
+The benchmark did not catch it because `generate.py` never produces those
+phrasings — the reported figure of zero silent misses is true of the synthetic
+corpus and says nothing about input the corpus does not contain (R6). It was,
+however, visible in the numbers as a precision of 0.875 on `no_guaranteed_returns`
+in pool B, read at the time as acceptable noise rather than investigated.
+
+This is §15.1 again in the opposite direction: that defect flattened
+alternations into a string nothing could match, this one exploded them into
+fragments that matched far too much. Both treat a regex as a bag of letters
+rather than as a structure.
+
+*Fix:* a strong anchor must be a complete expansion of a literal segment, not a
+run harvested from inside it — `riskfree`, `riskfreereturns`,
+`riskfreeinvestment`, never `investment`. Fragments remain weak anchors, enough
+to escalate and never enough to confirm, which is the asymmetry `MIN_ANCHOR` and
+`STRONG_ANCHOR` already encode and which this defect violated. Held-out macro F1
+**0.978 → 0.987**, `no_guaranteed_returns` precision **0.875 → 1.000**, every
+other published figure unchanged; ten regression tests in
+`tests/test_anchors.py`, four of which fail against the previous build.
 
 All three of the earlier defects are now enforced at the boundary: the loader converts every
 configuration fault into one readable `PolicyError`, span resolution returns an

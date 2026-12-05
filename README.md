@@ -94,7 +94,7 @@ other 90.1% cost nothing.
 
 | | development pool A | held-out pool B |
 |---|---|---|
-| macro F1 | **0.999** | **0.978** |
+| macro F1 | **0.999** | **0.987** |
 | macro coverage | 1.000 | 1.000 |
 | **silent misses** | **0 of 600** | **0 of 600** |
 | judge invocation rate | 9.9% | 9.8% |
@@ -102,7 +102,7 @@ other 90.1% cost nothing.
 
 **Pool B is held out.** It contains different phrasings of the same intents,
 written separately from the ones the detectors were developed against. The
-generalisation drop is **+0.021**, which is small and non-zero — a drop of zero
+generalisation drop is **+0.012**, which is small and non-zero — a drop of zero
 would suggest the two pools were not really independent.
 
 **Silent misses are the number that matters.** A silent miss is a real violation
@@ -177,7 +177,7 @@ The transcript is attacker-controlled. `tests/test_adversarial.py` asserts:
 │   ├── generate.py          labelled corpus, two disjoint phrasing pools
 │   ├── metrics.py           per-rule P/R/F1, coverage, silent misses, latency
 │   └── cli.py               entry point
-└── tests/                   75 tests: invariants, adversarial, execution
+└── tests/                   85 tests: invariants, adversarial, execution, anchors
 ```
 
 ## Adding a rule
