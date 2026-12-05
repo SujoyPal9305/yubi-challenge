@@ -57,6 +57,103 @@ def _extract_anchors(raw_patterns: tuple[str, ...]) -> tuple[str, ...]:
     return tuple(sorted(out, key=len, reverse=True))
 
 
+# A segment ends at anything we cannot turn into literal text.
+_SEGMENT_BREAK = re.compile(r"\.\{\d+,\d+\}|\[[^\]]*\]|\\.|\.")
+
+
+def _expand(segment: str) -> set[str]:
+    """Every literal string a simple regex segment can produce.
+
+    Returns an empty set for anything outside the small grammar below, because
+    losing a strong anchor costs an escalation while inventing one costs a wrong
+    verdict. Handles: literals, (a|b|c), a trailing ? on a group or a character,
+    and {m,n} on a character.
+    """
+    out: set[str] = {""}
+    budget = 512            # a policy cannot make load time explode
+    i = 0
+    while i < len(segment):
+        c = segment[i]
+
+        if c == "(":
+            depth, j = 1, i + 1
+            while j < len(segment) and depth:
+                if segment[j] == "(":
+                    depth += 1
+                elif segment[j] == ")":
+                    depth -= 1
+                j += 1
+            if depth:
+                return set()                       # unbalanced; give up
+            inner = segment[i + 1:j - 1]
+            if "(" in inner:
+                return set()                       # nested groups: out of scope
+            choices: set[str] = set()
+            for alt in inner.split("|"):
+                sub = _expand(alt)
+                if not sub:
+                    return set()
+                choices |= sub
+            optional = j < len(segment) and segment[j] == "?"
+            if optional:
+                choices.add("")
+                j += 1
+            out = {a + b for a in out for b in choices}
+            if len(out) > budget:
+                return set()
+            i = j
+            continue
+
+        if not c.isalnum():
+            return set()                           # any other metacharacter
+
+        nxt = segment[i + 1] if i + 1 < len(segment) else ""
+        if nxt == "?":
+            out = {a + c for a in out} | out
+            i += 2
+            continue
+        if nxt == "{":
+            close = segment.find("}", i)
+            if close < 0:
+                return set()
+            lo, _, hi = segment[i + 2:close].partition(",")
+            try:
+                lo_n, hi_n = int(lo), int(hi or lo)
+            except ValueError:
+                return set()
+            if hi_n > 4:
+                return set()                       # not a literal repetition
+            out = {a + c * k for a in out for k in range(lo_n, hi_n + 1)}
+            if len(out) > budget:
+                return set()
+            i = close + 1
+            continue
+
+        out = {a + c for a in out}
+        i += 1
+
+    return out
+
+
+def _strong_anchors(raw_patterns: tuple[str, ...]) -> tuple[str, ...]:
+    """Literals long enough for the judge to CONFIRM a match on.
+
+    A strong anchor must be a complete expansion of a literal segment, never a
+    run harvested from inside it. Harvesting promoted fragments out of optional
+    groups - "investment" out of "riskfree(returns?|investment)?", "colleague"
+    out of "transferyoutoa?(human|colleague|...)" - and a fragment carries none
+    of its rule's meaning, so an innocuous turn could confirm a prohibited claim
+    or satisfy an obligation that was never met.
+    """
+    out: set[str] = set()
+    for p in raw_patterns:
+        for segment in _SEGMENT_BREAK.split(p):
+            if not segment:
+                continue
+            out.update(s for s in _expand(segment) if len(s) >= STRONG_ANCHOR)
+    return tuple(sorted(out, key=len, reverse=True))
+
+
 @dataclass(frozen=True, slots=True)
 class Matcher:
     speaker: Speaker
@@ -129,7 +226,7 @@ def _build_matcher(spec: dict[str, Any], where: str) -> Matcher:
     anchors = _extract_anchors(raw)
     return Matcher(speaker=speaker, patterns=tuple(compiled), raw=raw,
                    anchors=anchors,
-                   strong_anchors=tuple(a for a in anchors if len(a) >= STRONG_ANCHOR))
+                   strong_anchors=_strong_anchors(raw))
 
 
 def _build_rule(raw: dict[str, Any], idx: int) -> Rule:
