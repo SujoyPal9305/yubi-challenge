@@ -3,7 +3,7 @@
 **Candidate Name:** Sujoy Pal
 **Institution & Roll Identifier:** VIT Bhopal University | 23BHI10075
 **GitHub Repository Link:** https://github.com/SujoyPal9305/yubi-challenge
-**Target Commit Hash:** `e58bcbb0d4bd0fdbd7b62cac84ac0fe4c90a95f3`
+**Target Commit Hash:** `d3b392a580961152765b7c408879c9921d0ecb68`
 ## 1. Problem Definition
 
 Autonomous voice agents place 100,000 calls daily. A fraction breach policy: no recording
