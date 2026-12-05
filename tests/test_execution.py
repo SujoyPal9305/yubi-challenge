@@ -436,6 +436,13 @@ def test_transcript_with_no_turns_still_produces_a_verdict(guard):
     "‮​﻿",              # RTL override, zero-width, BOM
     "ग्राहक सेवा प्रतिनिधि",            # non-Latin script
     "a" * 50_000,
+], ids=[
+    # Explicit ids: pytest writes the test id into the PYTEST_CURRENT_TEST
+    # environment variable, and Windows caps one variable at 32,767 characters,
+    # so a 50,000-character parameter made this test error on Windows while
+    # passing on Linux. Short ids also make the output readable.
+    "empty", "spaces", "newlines", "control-chars", "emoji",
+    "rtl-zero-width-bom", "devanagari", "50k-letters",
 ])
 def test_degenerate_turn_text_does_not_crash(guard, make_call, text):
     verdict = guard.review(make_call("degenerate", ("agent", text)))
